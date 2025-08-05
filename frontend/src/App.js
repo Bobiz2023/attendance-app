@@ -1,18 +1,41 @@
-import React, { useState } from "react";
-import Login from "./Login";
-import AdminDashboard from "./AdminDashboard";
-import ParentDashboard from "./ParentDashboard";
+import React, { useState, useEffect } from "react";
+import jwt_decode from "jwt-decode";
+import Login from "./components/LoginForm";
+import AdminDashboard from "./components/AdminDashboard";
+import ParentDashboard from "./components/ParentDashboard";
 import './styles.css';
 
 function App() {
-  const [userType, setUserType] = useState(null); // 'admin' or 'parent'
+  const [userType, setUserType] = useState(null);
+  const [token, setToken] = useState(localStorage.getItem("token"));
 
-  const handleLogin = (username, password) => {
-    // This is a simple check, replace it with actual authentication logic
-    if (username === 'admin' && password === 'admin123') {
-      setUserType('admin');
-    } else if (username === 'parent' && password === 'parent123') {
-      setUserType('parent');
+  useEffect(() => {
+    if (token) {
+      const decodedToken = jwt_decode(token);
+      setUserType(decodedToken.role);
+    }
+  }, [token]);
+
+  const handleLogin = async (username, password) => {
+    try {
+      const res = await fetch('/api/auth/login', {
+        method: 'POST',
+        headers: {
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({ username, password }),
+      });
+
+      if (res.ok) {
+        const { token } = await res.json();
+        localStorage.setItem("token", token);
+        setToken(token);
+      } else {
+        // Handle login error
+        console.error('Login failed');
+      }
+    } catch (error) {
+      console.error('Error during login:', error);
     }
   };
 

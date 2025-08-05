@@ -13,12 +13,13 @@ const getAllAttendance = async (req, res) => {
 
 // Record Attendance
 const recordAttendance = async (req, res) => {
-  const { studentName, status } = req.body;
+  const { studentName, status, date } = req.body;
 
   try {
     const newAttendance = new Attendance({
       studentName,
       status,
+      date: date || new Date(),
     });
 
     // Save new attendance to DB
